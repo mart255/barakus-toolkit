@@ -6,9 +6,16 @@ no telemetry, no external fonts or CDNs.
 
 ## Run it
 
-Open `index.html` in any modern browser. No build step, no server required (a static file server
-like `python3 -m http.server` also works). State autosaves to `localStorage` on every change and
-can be exported/imported as a single `campaign.json`.
+Serve the folder over HTTP(S) — e.g. enable GitHub Pages on this repo, or run
+`python3 -m http.server` in this directory — and open the URL in a browser. (Do not open
+`index.html` via `file://`: Chrome blocks ES-module scripts from `file://`.) No build step,
+no network calls, fully offline once loaded.
+
+**Mobile (Chrome on Android/iOS):** works as-is over HTTP(S) — ES modules, localStorage,
+file download/picker all supported. A web app manifest + service worker (`manifest.webmanifest`,
+`sw.js`) make it installable: in Chrome use ⋮ → "Add to Home screen"; after one load it runs
+fully offline. State autosaves to `localStorage` per origin and can be exported/imported as a
+single `campaign.json` (on iOS Chrome, downloads land in the Files app).
 
 ## Modules
 

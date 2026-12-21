@@ -37,7 +37,14 @@ nav button.active:hover { color: #111; }
 main { padding: 12px 14px; max-width: 1400px; }
 h2 { font-size: 14px; color: var(--accent); margin: 14px 0 6px; border-bottom: 1px solid var(--border); padding-bottom: 3px; }
 h3 { font-size: 12px; color: var(--accent2); margin: 10px 0 4px; }
-table { border-collapse: collapse; width: 100%; margin: 6px 0; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0; display: block; overflow-x: auto; }
+th, td { word-break: break-word; }
+@media (max-width: 700px) {
+  .row { gap: 6px; }
+  .kv { grid-template-columns: 120px 1fr; }
+  header h1 { font-size: 13px; }
+  main { padding: 8px; }
+}
 th, td { border: 1px solid var(--border); padding: 3px 6px; text-align: left; vertical-align: top; }
 th { background: var(--bg3); color: var(--dim); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
 tr:hover td { background: var(--bg2); }

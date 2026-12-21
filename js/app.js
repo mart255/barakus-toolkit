@@ -934,3 +934,7 @@ document.addEventListener("keydown", (e) => {
   const map = { "1": "campaign", "2": "combat", "3": "tables", "4": "log", "5": "data" };
   if (map[e.key]) { tab = map[e.key]; render(); }
 });
+
+if (typeof navigator !== "undefined" && "serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
