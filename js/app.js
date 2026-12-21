@@ -886,7 +886,13 @@ function renderData(main) {
     h("button", { class: "small", onclick: () => download("combat.md", S.combatMarkdown(state), "text/markdown") }, "Combat"),
     h("button", { class: "small", onclick: () => download("tables.md", S.tablesMarkdown(state), "text/markdown") }, "Tables"),
     h("button", { class: "small", onclick: () => download("roll-log.md", S.rollLogMarkdown(state), "text/markdown") }, "Roll log"),
-    h("button", { class: "small", onclick: () => download("full-export.md", S.fullMarkdown(state), "text/markdown") }, "Everything")));
+    h("button", { class: "small", onclick: () => download("full-export.md", S.fullMarkdown(state), "text/markdown") }, "Everything"),
+    h("button", { class: "small primary", onclick: () => {
+      const brief = S.gmBriefMarkdown(state);
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(brief);
+      else download("gm-brief.md", brief, "text/markdown");
+    } }, "Copy GM brief (paste into AI Referee chat)"),
+    h("button", { class: "small", onclick: () => download("gm-brief.md", S.gmBriefMarkdown(state), "text/markdown") }, "Download GM brief")));
 
   main.append(h("h3", null, "XP advancement table (enter from your rulebook — left blank by default)"));
   const xt = h("table");

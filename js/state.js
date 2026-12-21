@@ -1,5 +1,5 @@
 import { seedCampaign } from "./seed.js";
-import { formatDate } from "./calendar.js";
+import { formatDate, formatElapsed } from "./calendar.js";
 import { parseAc, acDisplay, profileTotalLb, profileMove, movementForLoad, xpWithBonus } from "./rules.js";
 import { rollStat4d6DropLowest } from "./dice.js";
 
@@ -382,6 +382,47 @@ export function tablesMarkdown(state) {
 
 export function fullMarkdown(state) {
   return [campaignMarkdown(state), combatMarkdown(state), tablesMarkdown(state), rollLogMarkdown(state)].join("\n\n---\n\n");
+}
+
+export function gmBriefMarkdown(state, opts) {
+  const lastN = (opts && opts.lastRolls) || 25;
+  const lines = [];
+  lines.push("# GM brief — " + formatDate(state.calendar, true) + " (campaign elapsed " + formatElapsed(state.calendar) + ")");
+  lines.push("");
+  lines.push("## Party");
+  for (const p of state.party) {
+    let s = "- **" + p.name + "** [" + p.status + "] " + (p.class || p.type || "") + " " + (p.level || 1) +
+      ", HP " + (p.hp != null ? p.hp : "?") + "/" + (p.hpMax != null ? p.hpMax : "?") +
+      ", AC " + acDisplay(p.ac) + ", move " + (p.move != null ? p.move : "?") +
+      ", XP " + (p.xp || 0) + (p.xpBonusPercent ? " (+" + p.xpBonusPercent + "%)" : "");
+    if (p.attacks && p.attacks.length) s += " — attacks: " + p.attacks.map(a => a.weapon + " +" + (a.toHit || 0) + "/" + (a.damage || "?")).join("; ");
+    if (p.spells && p.spells.memorized && p.spells.memorized.length) s += " — memorized: " + p.spells.memorized.map(m => m.name).join(", ");
+    lines.push(s);
+  }
+  lines.push("");
+  const l = state.ledger;
+  const locTotal = (l.lettersOfCredit || []).reduce((s, x) => s + (x.gp || 0), 0);
+  lines.push("## Purse: " + l.cashGp + " gp, " + l.cashSp + " sp cash; " + locTotal + " gp in letters of credit (not cash until redeemed)");
+  lines.push("");
+  const open = (state.hooks || []).filter(h => ["available", "surfaced", "pursuing"].includes(h.status));
+  lines.push("## Open hooks (" + open.length + "): " + (open.map(h => h.title + " [" + h.status + "]").join("; ") || "none"));
+  lines.push("");
+  if (state.combat && !state.combat.done) {
+    lines.push("## Active combat: " + state.combat.name + " — round " + state.combat.round + ", phase " + state.combat.phase);
+    for (const cb of state.combat.combatants) {
+      lines.push("- " + cb.name + " [" + cb.side + "] HP " + cb.hp + "/" + cb.hpMax + ", AC " + acDisplay(cb.acAsc) + ", " + cb.status + (cb.pendingSpell ? ", declaring " + cb.pendingSpell.name : ""));
+    }
+    lines.push("");
+  }
+  const spells = Object.entries(state.spellbook || {});
+  if (spells.length) lines.push("## Spell reference: " + spells.map(([n, s]) => n + " (L" + s.level + ")").join(", "));
+  lines.push("");
+  lines.push("## Last " + Math.min(lastN, state.rollLog.length) + " roll-log entries:");
+  for (const e of state.rollLog.slice(-lastN)) {
+    lines.push("### " + e.heading + " (" + e.date + ")");
+    for (const r of e.rolls) lines.push(rollLine(null, { ...r, module: e.module, heading: e.heading, date: e.date }));
+  }
+  return lines.join("\n");
 }
 
 export { movementForLoad, profileTotalLb, profileMove, acDisplay, formatDate };
